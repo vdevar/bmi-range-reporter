@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BMI report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bmi", "category", "system", "inputs"],
+  "properties": {
+    "bmi": {"type": "number", "exclusiveMinimum": 0},
+    "category": {"type": "string", "enum": ["underweight", "normal", "overweight", "obese"]},
+    "system": {"type": "string", "enum": ["metric", "imperial"]},
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kg": {"type": "number", "exclusiveMinimum": 0},
+        "cm": {"type": "number", "exclusiveMinimum": 0},
+        "lb": {"type": "number", "exclusiveMinimum": 0},
+        "in": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}

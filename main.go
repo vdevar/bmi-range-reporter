@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -14,8 +15,9 @@ func run(args []string, stdout io.Writer) int {
 	cm := fs.Float64("cm", 0, "height in centimeters")
 	lb := fs.Float64("lb", 0, "weight in pounds")
 	inches := fs.Float64("in", 0, "height in inches")
+	jsonOut := fs.Bool("json", false, "print JSON report")
 	fs.Usage = func() {
-		fmt.Fprintln(stdout, "usage: bmi (--kg N --cm N | --lb N --in N)")
+		fmt.Fprintln(stdout, "usage: bmi (--kg N --cm N | --lb N --in N) [--json]")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -49,6 +51,15 @@ func run(args []string, stdout io.Writer) int {
 	if err != nil {
 		fmt.Fprintf(stdout, "error: %v\n", err)
 		return 2
+	}
+	if *jsonOut {
+		encoder := json.NewEncoder(stdout)
+		encoder.SetIndent("", "  ")
+		if err := encoder.Encode(report); err != nil {
+			fmt.Fprintf(stdout, "error: %v\n", err)
+			return 1
+		}
+		return 0
 	}
 	fmt.Fprintf(stdout, "BMI: %.1f (%s)\n", report.BMI, report.Category)
 	return 0
